@@ -11,7 +11,8 @@ import (
 func TestCreateNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
 
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	note, err := noteService.CreateNote(
 		"Learning Go",
@@ -52,7 +53,8 @@ func TestCreateNote(t *testing.T) {
 
 func TestSequentialNoteIDs(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	firstNote, err := noteService.CreateNote(
 		"First note",
@@ -90,7 +92,8 @@ func TestSequentialNoteIDs(t *testing.T) {
 
 func TestCreateInvalidNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	_, err := noteService.CreateNote(
 		"",
@@ -113,7 +116,8 @@ func TestCreateInvalidNote(t *testing.T) {
 
 func TestListNotes(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	noteStore := map[int]notes.Note{
 		3: {ID: 3, Title: "Third", Content: "Third note"},
@@ -145,7 +149,8 @@ func TestListNotes(t *testing.T) {
 
 func TestListEmptyNotes(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	result, err := noteService.ListNotes()
 	if err != nil {
@@ -163,7 +168,8 @@ func TestListEmptyNotes(t *testing.T) {
 
 func TestFindNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	createdNote, err := noteService.CreateNote(
 		"Learning Go",
@@ -185,7 +191,8 @@ func TestFindNote(t *testing.T) {
 
 func TestFindNonexistentNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	note, err := noteService.FindNote(999)
 
@@ -200,7 +207,8 @@ func TestFindNonexistentNote(t *testing.T) {
 
 func TestUpdateNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	originalNote, err := noteService.CreateNote(
 		"Original title",
@@ -239,7 +247,8 @@ func TestUpdateNote(t *testing.T) {
 
 func TestUpdateNonexistentNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	err := noteService.UpdateNote(
 		999,
@@ -254,7 +263,8 @@ func TestUpdateNonexistentNote(t *testing.T) {
 
 func TestUpdateInvalidNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	originalNote, err := noteService.CreateNote(
 		"Original title",
@@ -286,7 +296,8 @@ func TestUpdateInvalidNote(t *testing.T) {
 
 func TestDeleteNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	firstNote, err := noteService.CreateNote(
 		"First note",
@@ -325,7 +336,8 @@ func TestDeleteNote(t *testing.T) {
 
 func TestDeleteNonexistentNote(t *testing.T) {
 	filename := filepath.Join(t.TempDir(), "notes.json")
-	noteService := NewNoteService(filename)
+	repository := storage.NewJSONRepository(filename)
+	noteService := NewNoteService(repository)
 
 	err := noteService.DeleteNote(999)
 

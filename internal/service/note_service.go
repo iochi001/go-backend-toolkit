@@ -1,42 +1,27 @@
 package service
 
 import (
-	"os"
 	"sort"
 
 	"go-backend-toolkit/internal/notes"
-	"go-backend-toolkit/internal/storage"
 )
 
 type NoteService struct {
-	filename string
+	repository NoteRepository
 }
 
-func NewNoteService(filename string) *NoteService {
+func NewNoteService(repository NoteRepository) *NoteService {
 	return &NoteService{
-		filename: filename,
+		repository: repository,
 	}
 }
 
 func (s *NoteService) loadNotes() (map[int]notes.Note, error) {
-	noteStore, err := storage.LoadNotes(s.filename)
-
-	if err != nil {
-		if os.IsNotExist(err) {
-			return make(map[int]notes.Note), nil
-		}
-		return nil, err
-	}
-
-	if noteStore == nil {
-		noteStore = make(map[int]notes.Note)
-	}
-
-	return noteStore, nil
+	return s.repository.Load()
 }
 
 func (s *NoteService) saveNotes(noteStore map[int]notes.Note) error {
-	return storage.SaveNotes(s.filename, noteStore)
+	return s.repository.Save(noteStore)
 }
 
 func (s *NoteService) nextNoteID(noteStore map[int]notes.Note) int {

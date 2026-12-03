@@ -6,11 +6,13 @@ import (
 	"strconv"
 
 	"go-backend-toolkit/internal/service"
+	"go-backend-toolkit/internal/storage"
 )
 
 const notesFile = "notes.json"
 
-var noteService = service.NewNoteService(notesFile)
+var repository = storage.NewJSONRepository(notesFile)
+var noteService = service.NewNoteService(repository)
 
 func showHelp() {
 	fmt.Println("Go Backend Toolkit - Notes CLI")
