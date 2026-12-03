@@ -2,6 +2,7 @@ package service
 
 import (
 	"os"
+	"sort"
 
 	"go-backend-toolkit/internal/notes"
 	"go-backend-toolkit/internal/storage"
@@ -73,4 +74,23 @@ func (s *NoteService) CreateNote(title string, content string) (notes.Note, erro
 	}
 
 	return note, nil
+}
+
+func (s *NoteService) ListNotes() ([]notes.Note, error) {
+	noteStore, err := s.loadNotes()
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]notes.Note, 0, len(noteStore))
+
+	for _, note := range noteStore {
+		result = append(result, note)
+	}
+
+	sort.Slice(result, func(i, j int) bool {
+		return result[i].ID < result[j].ID
+	})
+
+	return result, nil
 }

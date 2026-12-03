@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	"os"
-	"sort"
 	"strconv"
 
 	"go-backend-toolkit/internal/notes"
@@ -60,42 +59,29 @@ func loadNoteStore() (map[int]notes.Note, error) {
 }
 
 func handleList() {
-	noteStore, err := loadNoteStore()
+	result, err := noteService.ListNotes()
 	if err != nil {
 		fmt.Println("Loading error:", err)
 		return
 	}
 
-	if len(noteStore) == 0 {
+	if len(result) == 0 {
 		fmt.Println("No notes found.")
 		return
 	}
 
-	// Extract note IDs into a slice.
-	var ids []int
-
-	for id := range noteStore {
-		ids = append(ids, id)
-	}
-
-	// Sort IDs in ascending order.
-	sort.Ints(ids)
-
 	fmt.Println("Your Notes")
 	fmt.Println("------------------------------")
 
-	// Display notes using sorted IDs.
-	for _, id := range ids {
-		note := noteStore[id]
-
-		fmt.Printf("ID:      %d\n", id)
+	for _, note := range result {
+		fmt.Printf("ID:      %d\n", note.ID)
 		fmt.Printf("Title:   %s\n", note.Title)
 		fmt.Printf("Content: %s\n", note.Content)
 		fmt.Println()
 	}
 
 	fmt.Println("------------------------------")
-	fmt.Printf("Total notes: %d\n", len(noteStore))
+	fmt.Printf("Total notes: %d\n", len(result))
 }
 
 func handleView(args []string) {

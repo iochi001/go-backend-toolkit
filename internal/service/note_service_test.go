@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"go-backend-toolkit/internal/notes"
 	"go-backend-toolkit/internal/storage"
 )
 
@@ -107,5 +108,55 @@ func TestCreateInvalidNote(t *testing.T) {
 
 	if len(savedNotes) != 0 {
 		t.Fatal("invalid note should not be persisted")
+	}
+}
+
+func TestListNotes(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	noteStore := map[int]notes.Note{
+		3: {ID: 3, Title: "Third", Content: "Third note"},
+		1: {ID: 1, Title: "First", Content: "First note"},
+		2: {ID: 2, Title: "Second", Content: "Second note"},
+	}
+
+	if err := storage.SaveNotes(filename, noteStore); err != nil {
+		t.Fatalf("failed to save notes: %v", err)
+	}
+
+	result, err := noteService.ListNotes()
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if len(result) != 3 {
+		t.Fatalf("expected 3 notes, got %d", len(result))
+	}
+
+	for i, note := range result {
+		expectedID := i + 1
+
+		if note.ID != expectedID {
+			t.Fatalf("expected ID %d, got %d", expectedID, note.ID)
+		}
+	}
+}
+
+func TestListEmptyNotes(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	result, err := noteService.ListNotes()
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if len(result) != 0 {
+		t.Fatalf("expected 0 notes, got %d", len(result))
+	}
+
+	if result == nil {
+		t.Fatal("expected an empty slice, not nil")
 	}
 }
