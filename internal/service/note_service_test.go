@@ -1,0 +1,111 @@
+package service
+
+import (
+	"path/filepath"
+	"testing"
+
+	"go-backend-toolkit/internal/storage"
+)
+
+func TestCreateNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+
+	noteService := NewNoteService(filename)
+
+	note, err := noteService.CreateNote(
+		"Learning Go",
+		"Understanding service layers",
+	)
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if note.ID != 1 {
+		t.Fatalf("expected ID 1, got %d", note.ID)
+	}
+
+	if note.Title != "Learning Go" {
+		t.Fatalf("unexpected title: %s", note.Title)
+	}
+
+	if note.Content != "Understanding service layers" {
+		t.Fatalf("unexpected content: %s", note.Content)
+	}
+
+	savedNotes, err := storage.LoadNotes(filename)
+	if err != nil {
+		t.Fatalf("failed to load saved notes: %v", err)
+	}
+
+	savedNote, exists := savedNotes[note.ID]
+
+	if !exists {
+		t.Fatal("expected note to exist in storage")
+	}
+
+	if savedNote != note {
+		t.Fatal("saved note does not match created note")
+	}
+}
+
+func TestSequentialNoteIDs(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	firstNote, err := noteService.CreateNote(
+		"First note",
+		"First content",
+	)
+	if err != nil {
+		t.Fatalf("failed to create first note: %v", err)
+	}
+
+	secondNote, err := noteService.CreateNote(
+		"Second note",
+		"Second content",
+	)
+	if err != nil {
+		t.Fatalf("failed to create second note: %v", err)
+	}
+
+	if firstNote.ID != 1 {
+		t.Fatalf("expected first ID to be 1, got %d", firstNote.ID)
+	}
+
+	if secondNote.ID != 2 {
+		t.Fatalf("expected second ID to be 2, got %d", secondNote.ID)
+	}
+
+	savedNotes, err := storage.LoadNotes(filename)
+	if err != nil {
+		t.Fatalf("failed to load notes: %v", err)
+	}
+
+	if len(savedNotes) != 2 {
+		t.Fatalf("expected 2 saved notes, got %d", len(savedNotes))
+	}
+}
+
+func TestCreateInvalidNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	_, err := noteService.CreateNote(
+		"",
+		"Some content",
+	)
+
+	if err == nil {
+		t.Fatal("expected an error for an empty title")
+	}
+
+	savedNotes, err := noteService.loadNotes()
+	if err != nil {
+		t.Fatalf("failed to load notes: %v", err)
+	}
+
+	if len(savedNotes) != 0 {
+		t.Fatal("invalid note should not be persisted")
+	}
+}
