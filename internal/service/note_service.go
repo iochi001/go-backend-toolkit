@@ -94,3 +94,12 @@ func (s *NoteService) ListNotes() ([]notes.Note, error) {
 
 	return result, nil
 }
+
+func (s *NoteService) FindNote(id int) (notes.Note, error) {
+	noteStore, err := s.loadNotes()
+	if err != nil {
+		return notes.Note{}, err
+	}
+
+	return notes.FindNote(noteStore, id)
+}

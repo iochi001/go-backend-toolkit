@@ -160,3 +160,40 @@ func TestListEmptyNotes(t *testing.T) {
 		t.Fatal("expected an empty slice, not nil")
 	}
 }
+
+func TestFindNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	createdNote, err := noteService.CreateNote(
+		"Learning Go",
+		"Understanding error propagation",
+	)
+	if err != nil {
+		t.Fatalf("failed to create note: %v", err)
+	}
+
+	foundNote, err := noteService.FindNote(createdNote.ID)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if foundNote != createdNote {
+		t.Fatalf("expected %v, got %v", createdNote, foundNote)
+	}
+}
+
+func TestFindNonexistentNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	note, err := noteService.FindNote(999)
+
+	if err == nil {
+		t.Fatal("expected an error for a nonexistent note")
+	}
+
+	if note != (notes.Note{}) {
+		t.Fatal("expected an empty note")
+	}
+}

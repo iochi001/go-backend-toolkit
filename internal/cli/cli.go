@@ -85,34 +85,23 @@ func handleList() {
 }
 
 func handleView(args []string) {
-	// Check that the user supplied an ID.
 	if len(args) < 1 {
 		fmt.Println("Usage: go run . view <id>")
 		return
 	}
 
-	// Convert the string ID into an integer.
 	id, err := strconv.Atoi(args[0])
 	if err != nil {
 		fmt.Println("Invalid note ID. Please provide a number.")
 		return
 	}
 
-	// Load existing notes.
-	noteStore, err := loadNoteStore()
-	if err != nil {
-		fmt.Println("Loading error:", err)
-		return
-	}
-
-	// Find the requested note.
-	note, err := notes.FindNote(noteStore, id)
+	note, err := noteService.FindNote(id)
 	if err != nil {
 		fmt.Println("Error:", err)
 		return
 	}
 
-	// Display the note.
 	fmt.Println("Note Details")
 	fmt.Println("------------------------------")
 	fmt.Printf("ID:      %d\n", note.ID)
