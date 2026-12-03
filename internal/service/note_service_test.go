@@ -283,3 +283,53 @@ func TestUpdateInvalidNote(t *testing.T) {
 		t.Fatal("failed update should not modify the original note")
 	}
 }
+
+func TestDeleteNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	firstNote, err := noteService.CreateNote(
+		"First note",
+		"First content",
+	)
+	if err != nil {
+		t.Fatalf("failed to create first note: %v", err)
+	}
+
+	secondNote, err := noteService.CreateNote(
+		"Second note",
+		"Second content",
+	)
+	if err != nil {
+		t.Fatalf("failed to create second note: %v", err)
+	}
+
+	err = noteService.DeleteNote(firstNote.ID)
+	if err != nil {
+		t.Fatalf("failed to delete note: %v", err)
+	}
+
+	result, err := noteService.ListNotes()
+	if err != nil {
+		t.Fatalf("failed to list notes: %v", err)
+	}
+
+	if len(result) != 1 {
+		t.Fatalf("expected 1 remaining note, got %d", len(result))
+	}
+
+	if result[0] != secondNote {
+		t.Fatal("remaining note does not match expected note")
+	}
+}
+
+func TestDeleteNonexistentNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	err := noteService.DeleteNote(999)
+
+	if err == nil {
+		t.Fatal("expected an error when deleting a nonexistent note")
+	}
+}

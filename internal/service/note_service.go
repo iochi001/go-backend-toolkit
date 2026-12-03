@@ -121,3 +121,16 @@ func (s *NoteService) UpdateNote(id int, title string, content string) error {
 
 	return s.saveNotes(noteStore)
 }
+
+func (s *NoteService) DeleteNote(id int) error {
+	noteStore, err := s.loadNotes()
+	if err != nil {
+		return err
+	}
+
+	if err := notes.DeleteNote(noteStore, id); err != nil {
+		return err
+	}
+
+	return s.saveNotes(noteStore)
+}

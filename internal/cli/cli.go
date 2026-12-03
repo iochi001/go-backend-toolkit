@@ -5,9 +5,7 @@ import (
 	"os"
 	"strconv"
 
-	"go-backend-toolkit/internal/notes"
 	"go-backend-toolkit/internal/service"
-	"go-backend-toolkit/internal/storage"
 )
 
 const notesFile = "notes.json"
@@ -39,23 +37,6 @@ func handleCreate(args []string) {
 	}
 
 	fmt.Println("Note created successfully. ID:", note.ID)
-}
-
-func loadNoteStore() (map[int]notes.Note, error) {
-	noteStore, err := storage.LoadNotes(notesFile)
-
-	if err != nil {
-		if os.IsNotExist(err) {
-			return make(map[int]notes.Note), nil
-		}
-		return nil, err
-	}
-
-	if noteStore == nil {
-		noteStore = make(map[int]notes.Note)
-	}
-
-	return noteStore, nil
 }
 
 func handleList() {
@@ -142,19 +123,8 @@ func handleDelete(args []string) {
 		return
 	}
 
-	noteStore, err := loadNoteStore()
-	if err != nil {
-		fmt.Println("Loading error:", err)
-		return
-	}
-
-	if err := notes.DeleteNote(noteStore, id); err != nil {
+	if err := noteService.DeleteNote(id); err != nil {
 		fmt.Println("Delete error:", err)
-		return
-	}
-
-	if err := storage.SaveNotes(notesFile, noteStore); err != nil {
-		fmt.Println("Saving error:", err)
 		return
 	}
 
