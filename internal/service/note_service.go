@@ -103,3 +103,21 @@ func (s *NoteService) FindNote(id int) (notes.Note, error) {
 
 	return notes.FindNote(noteStore, id)
 }
+
+func (s *NoteService) UpdateNote(id int, title string, content string) error {
+	noteStore, err := s.loadNotes()
+	if err != nil {
+		return err
+	}
+
+	updatedNote := notes.Note{
+		Title:   title,
+		Content: content,
+	}
+
+	if err := notes.UpdateNote(noteStore, id, updatedNote); err != nil {
+		return err
+	}
+
+	return s.saveNotes(noteStore)
+}

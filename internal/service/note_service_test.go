@@ -197,3 +197,89 @@ func TestFindNonexistentNote(t *testing.T) {
 		t.Fatal("expected an empty note")
 	}
 }
+
+func TestUpdateNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	originalNote, err := noteService.CreateNote(
+		"Original title",
+		"Original content",
+	)
+	if err != nil {
+		t.Fatalf("failed to create note: %v", err)
+	}
+
+	err = noteService.UpdateNote(
+		originalNote.ID,
+		"Updated title",
+		"Updated content",
+	)
+	if err != nil {
+		t.Fatalf("failed to update note: %v", err)
+	}
+
+	updatedNote, err := noteService.FindNote(originalNote.ID)
+	if err != nil {
+		t.Fatalf("failed to retrieve updated note: %v", err)
+	}
+
+	if updatedNote.ID != originalNote.ID {
+		t.Fatal("note ID should not change")
+	}
+
+	if updatedNote.Title != "Updated title" {
+		t.Fatalf("unexpected title: %s", updatedNote.Title)
+	}
+
+	if updatedNote.Content != "Updated content" {
+		t.Fatalf("unexpected content: %s", updatedNote.Content)
+	}
+}
+
+func TestUpdateNonexistentNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	err := noteService.UpdateNote(
+		999,
+		"Updated title",
+		"Updated content",
+	)
+
+	if err == nil {
+		t.Fatal("expected an error when updating a nonexistent note")
+	}
+}
+
+func TestUpdateInvalidNote(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "notes.json")
+	noteService := NewNoteService(filename)
+
+	originalNote, err := noteService.CreateNote(
+		"Original title",
+		"Original content",
+	)
+	if err != nil {
+		t.Fatalf("failed to create note: %v", err)
+	}
+
+	err = noteService.UpdateNote(
+		originalNote.ID,
+		"",
+		"Updated content",
+	)
+
+	if err == nil {
+		t.Fatal("expected an error for an empty title")
+	}
+
+	savedNote, err := noteService.FindNote(originalNote.ID)
+	if err != nil {
+		t.Fatalf("failed to retrieve note: %v", err)
+	}
+
+	if savedNote != originalNote {
+		t.Fatal("failed update should not modify the original note")
+	}
+}

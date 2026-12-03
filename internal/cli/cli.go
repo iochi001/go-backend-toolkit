@@ -122,24 +122,8 @@ func handleUpdate(args []string) {
 		return
 	}
 
-	noteStore, err := loadNoteStore()
-	if err != nil {
-		fmt.Println("Loading error:", err)
-		return
-	}
-
-	updatedNote := notes.Note{
-		Title:   args[1],
-		Content: args[2],
-	}
-
-	if err := notes.UpdateNote(noteStore, id, updatedNote); err != nil {
+	if err := noteService.UpdateNote(id, args[1], args[2]); err != nil {
 		fmt.Println("Update error:", err)
-		return
-	}
-
-	if err := storage.SaveNotes(notesFile, noteStore); err != nil {
-		fmt.Println("Saving error:", err)
 		return
 	}
 
