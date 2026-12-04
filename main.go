@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+
 	"go-backend-toolkit/internal/cli"
 	"go-backend-toolkit/internal/service"
 	"go-backend-toolkit/internal/storage"
@@ -11,7 +13,7 @@ func main() {
 
 	noteService := service.NewNoteService(repository)
 
-	app := cli.NewCLI(noteService)
+	app := cli.NewCLI(noteService, os.Stdout)
 
-	app.Run()
+	app.Run(os.Args[1:])
 }
