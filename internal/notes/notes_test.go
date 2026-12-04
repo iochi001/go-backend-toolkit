@@ -148,3 +148,101 @@ func TestDeleteNonexistentNote(t *testing.T) {
 		t.Fatal("expected an error when deleting a nonexistent note")
 	}
 }
+
+func TestFindNote(t *testing.T) {
+	expectedNote := Note{
+		ID:      1,
+		Title:   "Learning Go",
+		Content: "Testing note retrieval",
+	}
+
+	noteStore := map[int]Note{
+		1: expectedNote,
+	}
+
+	result, err := FindNote(noteStore, 1)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if result != expectedNote {
+		t.Fatalf("expected %v, got %v", expectedNote, result)
+	}
+}
+
+func TestFindNonexistentNote(t *testing.T) {
+	noteStore := make(map[int]Note)
+
+	result, err := FindNote(noteStore, 999)
+
+	if err == nil {
+		t.Fatal("expected a note not found error")
+	}
+
+	if result != (Note{}) {
+		t.Fatal("expected an empty note")
+	}
+}
+
+func TestValidateNote(t *testing.T) {
+	tests := []struct {
+		name      string
+		note      Note
+		wantError bool
+	}{
+		{
+			name: "valid note",
+			note: Note{
+				Title:   "Learning Go",
+				Content: "Valid content",
+			},
+			wantError: false,
+		},
+		{
+			name: "empty title",
+			note: Note{
+				Title:   "",
+				Content: "Some content",
+			},
+			wantError: true,
+		},
+		{
+			name: "empty content",
+			note: Note{
+				Title:   "Some title",
+				Content: "",
+			},
+			wantError: true,
+		},
+		{
+			name: "whitespace title",
+			note: Note{
+				Title:   "   ",
+				Content: "Some content",
+			},
+			wantError: true,
+		},
+		{
+			name: "whitespace content",
+			note: Note{
+				Title:   "Some title",
+				Content: "   ",
+			},
+			wantError: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := ValidateNote(tt.note)
+
+			if (err != nil) != tt.wantError {
+				t.Fatalf(
+					"expected error: %t, got %v",
+					tt.wantError,
+					err,
+				)
+			}
+		})
+	}
+}

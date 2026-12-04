@@ -237,3 +237,67 @@ func TestCreateNoteRepositoryInteractions(t *testing.T) {
 		)
 	}
 }
+
+func TestServiceLoadFailures(t *testing.T) {
+	expectedErr := errors.New("repository loading failed")
+
+	tests := []struct {
+		name      string
+		operation func(*NoteService) error
+	}{
+		{
+			name: "list notes",
+			operation: func(s *NoteService) error {
+				_, err := s.ListNotes()
+				return err
+			},
+		},
+		{
+			name: "find note",
+			operation: func(s *NoteService) error {
+				_, err := s.FindNote(1)
+				return err
+			},
+		},
+		{
+			name: "update note",
+			operation: func(s *NoteService) error {
+				return s.UpdateNote(
+					1,
+					"Updated title",
+					"Updated content",
+				)
+			},
+		},
+		{
+			name: "delete note",
+			operation: func(s *NoteService) error {
+				return s.DeleteNote(1)
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			repository := &spyRepository{
+				loadErr: expectedErr,
+			}
+
+			noteService := NewNoteService(repository)
+
+			err := tt.operation(noteService)
+
+			if !errors.Is(err, expectedErr) {
+				t.Fatalf(
+					"expected error %v, got %v",
+					expectedErr,
+					err,
+				)
+			}
+
+			if repository.saveCalls != 0 {
+				t.Fatal("save should not be called after load failure")
+			}
+		})
+	}
+}
