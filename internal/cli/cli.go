@@ -6,15 +6,19 @@ import (
 	"strconv"
 
 	"go-backend-toolkit/internal/service"
-	"go-backend-toolkit/internal/storage"
 )
 
-const notesFile = "notes.json"
+type CLI struct {
+	noteService *service.NoteService
+}
 
-var repository = storage.NewJSONRepository(notesFile)
-var noteService = service.NewNoteService(repository)
+func NewCLI(noteService *service.NoteService) *CLI {
+	return &CLI{
+		noteService: noteService,
+	}
+}
 
-func showHelp() {
+func (c *CLI) showHelp() {
 	fmt.Println("Go Backend Toolkit - Notes CLI")
 	fmt.Println()
 	fmt.Println("Available commands:")
@@ -26,13 +30,13 @@ func showHelp() {
 	fmt.Println("  delete <id>                       Delete a note by ID")
 }
 
-func handleCreate(args []string) {
+func (c *CLI) handleCreate(args []string) {
 	if len(args) < 2 {
 		fmt.Println("Usage: go run . create <title> <content>")
 		return
 	}
 
-	note, err := noteService.CreateNote(args[0], args[1])
+	note, err := c.noteService.CreateNote(args[0], args[1])
 	if err != nil {
 		fmt.Println("Create error:", err)
 		return
@@ -41,8 +45,8 @@ func handleCreate(args []string) {
 	fmt.Println("Note created successfully. ID:", note.ID)
 }
 
-func handleList() {
-	result, err := noteService.ListNotes()
+func (c *CLI) handleList() {
+	result, err := c.noteService.ListNotes()
 	if err != nil {
 		fmt.Println("Loading error:", err)
 		return
@@ -67,7 +71,7 @@ func handleList() {
 	fmt.Printf("Total notes: %d\n", len(result))
 }
 
-func handleView(args []string) {
+func (c *CLI) handleView(args []string) {
 	if len(args) < 1 {
 		fmt.Println("Usage: go run . view <id>")
 		return
@@ -79,7 +83,7 @@ func handleView(args []string) {
 		return
 	}
 
-	note, err := noteService.FindNote(id)
+	note, err := c.noteService.FindNote(id)
 	if err != nil {
 		fmt.Println("Error:", err)
 		return
@@ -93,7 +97,7 @@ func handleView(args []string) {
 	fmt.Println("------------------------------")
 }
 
-func handleUpdate(args []string) {
+func (c *CLI) handleUpdate(args []string) {
 	if len(args) < 3 {
 		fmt.Println("Usage: go run . update <id> <title> <content>")
 		return
@@ -105,7 +109,7 @@ func handleUpdate(args []string) {
 		return
 	}
 
-	if err := noteService.UpdateNote(id, args[1], args[2]); err != nil {
+	if err := c.noteService.UpdateNote(id, args[1], args[2]); err != nil {
 		fmt.Println("Update error:", err)
 		return
 	}
@@ -113,7 +117,7 @@ func handleUpdate(args []string) {
 	fmt.Println("Note updated successfully. ID:", id)
 }
 
-func handleDelete(args []string) {
+func (c *CLI) handleDelete(args []string) {
 	if len(args) < 1 {
 		fmt.Println("Usage: go run . delete <id>")
 		return
@@ -125,7 +129,7 @@ func handleDelete(args []string) {
 		return
 	}
 
-	if err := noteService.DeleteNote(id); err != nil {
+	if err := c.noteService.DeleteNote(id); err != nil {
 		fmt.Println("Delete error:", err)
 		return
 	}
@@ -133,9 +137,9 @@ func handleDelete(args []string) {
 	fmt.Println("Note deleted successfully. ID:", id)
 }
 
-func Run() {
+func (c *CLI) Run() {
 	if len(os.Args) < 2 {
-		showHelp()
+		c.showHelp()
 		return
 	}
 
@@ -143,19 +147,19 @@ func Run() {
 
 	switch command {
 	case "help":
-		showHelp()
+		c.showHelp()
 	case "create":
-		handleCreate(os.Args[2:])
+		c.handleCreate(os.Args[2:])
 	case "list":
-		handleList()
+		c.handleList()
 	case "view":
-		handleView(os.Args[2:])
+		c.handleView(os.Args[2:])
 	case "update":
-		handleUpdate(os.Args[2:])
+		c.handleUpdate(os.Args[2:])
 	case "delete":
-		handleDelete(os.Args[2:])
+		c.handleDelete(os.Args[2:])
 	default:
 		fmt.Println("Unknown command:", command)
-		showHelp()
+		c.showHelp()
 	}
 }
